@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Finance Analytics Dashboard</title>
+    <!-- Tailwind CSS modern script framework -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2pdf.js for generating PDF reports -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="bg-[#0b0f19] text-gray-200 antialiased font-sans min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6" id="dashboard-content">
+        <!-- Top App Bar -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center bg-[#111827] p-6 rounded-2xl shadow-xl border border-gray-800/60 data-html2pdf-ignore">
+            <div>
+                <div class="flex items-center space-x-2">
+                    <div class="h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <h1 class="text-2xl font-bold tracking-tight text-white">Finance<span class="text-emerald-400 font-medium">Pro</span></h1>
+                </div>
+                <p class="text-gray-400 text-xs mt-1">Autonomous Edge Ledger & Real-time Analytics</p>
+            </div>
+            
+            <!-- Contextual PDF Action Suite -->
+            <div class="mt-4 md:mt-0 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 mr-1 hidden sm:inline">Export Report:</span>
+                <button onclick="exportPDF('daily')" class="cursor-pointer bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-xl text-xs font-medium border border-gray-700/50 transition-all duration-200">Daily</button>
+                <button onclick="exportPDF('weekly')" class="cursor-pointer bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-xl text-xs font-medium border border-gray-700/50 transition-all duration-200">Weekly</button>
+                <button onclick="exportPDF('monthly')" class="cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs font-semibold shadow-md shadow-emerald-900/20 transition-all duration-200">Monthly Summary</button>
+                <button onclick="exportPDF('yearly')" class="cursor-pointer bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-xl text-xs font-medium border border-gray-700/50 transition-all duration-200">Yearly</button>
+            </div>
+        </header>
+
+        <!-- Metric Balance Ribbons -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-[#111827] p-6 rounded-2xl border border-gray-800/60 shadow-lg relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider">Net Position</p>
+                <h2 id="total-balance" class="text-3xl font-bold mt-2 text-white tracking-tight">$0.00</h2>
+            </div>
+            <div class="bg-[#111827] p-6 rounded-2xl border border-gray-800/60 shadow-lg relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider">Inflow / Income</p>
+                <h2 id="total-income" class="text-3xl font-bold mt-2 text-emerald-400 tracking-tight">+$0.00</h2>
+            </div>
+            <div class="bg-[#111827] p-6 rounded-2xl border border-gray-800/60 shadow-lg relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+                <p class="text-gray-400 text-xs font-semibold uppercase tracking-wider">Outflow / Expenses</p>
+                <h2 id="total-expense" class="text-3xl font-bold mt-2 text-rose-400 tracking-tight">-$0.00</h2>
+            </div>
+        </section>
+
+        <!-- Dynamic Work Grid -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Entry Input Deck -->
+            <div class="lg:col-span-4 space-y-6 data-html2pdf-ignore">
+                <div class="bg-[#111827] p-6 rounded-2xl border border-gray-800/60 shadow-xl">
+                    <h3 class="text-base font-bold mb-5 text-white tracking-tight">Log Transaction</h3>
+                    <form id="transaction-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1.5">Flow Direction</label>
+                            <select id="type" class="w-full bg-[#1f2937] border border-gray-700/60 rounded-xl p-3 text-sm text-gray-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all">
+                                <option value="income">Income (+)</option>
+                                <option value="expense">Expense (-)</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1.5">Value ($)</label>
+                                <input type="number" id="amount" step="0.01" required placeholder="0.00" class="w-full bg-[#1f2937] border border-gray-700/60 rounded-xl p-3 text-sm text-gray-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1.5">Classification</label>
+                                <select id="category" class="w-full bg-[#1f2937] border border-gray-700/60 rounded-xl p-3 text-sm text-gray-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all">
+                                    <option value="Salary">Salary/Inflow</option>
+                                    <option value="Food">Food & Dining</option>
+                                    <option value="Rent">Rent & Bills</option>
+                                    <option value="Entertainment">Leisure</option>
+                                    <option value="Transport">Logistics</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1.5">Memo / Description</label>
+                            <input type="text" id="description" placeholder="e.g., Grocery stock, Client bonus" max="80" class="w-full bg-[#1f2937] border border-gray-700/60 rounded-xl p-3 text-sm text-gray-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1.5">Posting Date</label>
+                            <input type="date" id="date" required class="w-full bg-[#1f2937] border border-gray-700/60 rounded-xl p-3 text-sm text-gray-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none transition-all">
+                        </div>
+                        <button type="submit" class="cursor-pointer w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold p-3 rounded-xl transition-all shadow-md shadow-emerald-900/10 mt-2">Commit Record</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Visualization & Ledger Analytics Hub -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Analytics Charts Layout -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#111827] p-5 rounded-2xl border border-gray-800/60 shadow-lg">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Expense Categorization</h4>
+                        <div class="h-44 flex justify-center items-center"><canvas id="pieChart"></canvas></div>
+                    </div>
+                    <div class="bg-[#111827] p-5 rounded-2xl border border-gray-800/60 shadow-lg">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Historical Cash Run</h4>
+                        <div class="h-44"><canvas id="barChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Structured Transaction Ledger Table -->
+                <div class="bg-[#111827] rounded-2xl border border-gray-800/60 shadow-xl overflow-hidden">
+                    <div class="p-5 border-b border-gray-800/80">
+                        <h3 class="text-base font-bold text-white tracking-tight">Audit Ledger</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="text-xs text-gray-400 font-semibold uppercase bg-[#1a2232]/50">
+                                <tr>
+                                    <th class="p-4">Date</th>
+                                    <th class="p-4">Category</th>
+                                    <th class="p-4">Description</th>
+                                    <th class="p-4 text-right">Value</th>
+                                    <th class="p-4 text-center data-html2pdf-ignore">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaction-table-body" class="divide-y divide-gray-800/60">
+                                <!-- Dynamic Rows injected dynamically via modern javascript architecture -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden Static Container Used Exclusively For Formatting Clean Print / PDF Conversions -->
+    <div id="pdf-report-template" class="hidden text-gray-900 bg-white p-10 space-y-6">
+        <div class="border-b-4 border-gray-800 pb-5">
+            <h1 class="text-3xl font-black uppercase tracking-tight text-gray-900" id="pdf-title">Financial Report</h1>
+            <p class="text-gray-500 font-mono text-xs mt-1" id="pdf-date-range">Timestamp Header</p>
+        </div>
+        <div class="grid grid-cols-3 gap-6 text-center my-8">
+            <div class="bg-gray-50 border border-gray-200 p-4 rounded-xl"><p class="text-gray-500 text-xs uppercase font-bold tracking-wider">Gross Inflow</p><p id="pdf-inc" class="text-2xl font-black text-green-600 mt-1"></p></div>
+            <div class="bg-gray-50 border border-gray-200 p-4 rounded-xl"><p class="text-gray-500 text-xs uppercase font-bold tracking-wider">Gross Outflow</p><p id="pdf-exp" class="text-2xl font-black text-red-600 mt-1"></p></div>
+            <div class="bg-gray-50 border border-gray-200 p-4 rounded-xl"><p class="text-gray-500 text-xs uppercase font-bold tracking-wider">Net Balance</p><p id="pdf-bal" class="text-2xl font-black text-blue-600 mt-1"></p></div>
+        </div>
+        <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-gray-700 mb-3">Itemized Activity Log</h3>
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-gray-100 border-b-2 border-gray-300">
+                        <th class="p-3 font-bold text-gray-700">Date</th>
+                        <th class="p-3 font-bold text-gray-700">Category</th>
+                        <th class="p-3 font-bold text-gray-700">Description / Memo</th>
+                        <th class="p-3 font-bold text-gray-700">Type</th>
+                        <th class="p-3 font-bold text-gray-700 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="pdf-table-body" class="divide-y divide-gray-200 text-gray-800"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Application Controller Logic Architecture -->
+    <script>
+        // Init state array parsing native engine stores
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let pieChart, barChart;
+
+        // Auto-assign timestamp configuration
+        document.getElementById('date').valueAsDate = new Date();
+
+        const form = document.getElementById('transaction-form');
+        const tableBody = document.getElementById('transaction-table-body');
+        const totalBalanceEl = document.getElementById('total-balance');
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpenseEl = document.getElementById('total-expense');
+
+        function updateUI() {
+            const income = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const expense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const balance = income - expense;
+
+            totalBalanceEl.innerText = `$${balance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            totalIncomeEl.innerText = `+$${income.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            totalExpenseEl.innerText = `-$${expense.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            tableBody.innerHTML = '';
+            
+            if (transactions.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-sm text-gray-500 italic">No transaction ledger items verified locally.</td></tr>`;
+            } else {
+                transactions.slice().reverse().forEach(t => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-gray-800/20 border-b border-gray-800/40 transition-colors duration-150";
+                    row.innerHTML = `
+                        <td class="p-4 text-gray-400 whitespace-nowrap text-xs font-mono">${t.date}</td>
+                        <td class="p-4"><span class="bg-gray-800 text-gray-300 px-2.5 py-1 rounded-md text-xs font-medium border border-gray-700/40">${t.category}</span></td>
+                        <td class="p-4 text-gray-300 max-w-xs truncate text-sm" title="${t.description || ''}">${t.description || '<span class="text-gray-600 italic text-xs">No memo</span>'}</td>
+                        <td class="p-4 text-right font-semibold tracking-tight ${t.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${t.type === 'income' ? '+' : '-'}$${t.amount.toFixed(2)}</td>
+                        <td class="p-4 text-center data-html2pdf-ignore">
+                            <button onclick="deleteTransaction('${t.id}')" class="cursor-pointer text-gray-500 hover:text-rose-400 text-xs font-medium transition-colors">Delete</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            updateCharts();
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const transaction = {
+                id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
+                type: document.getElementById('type').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                category: document.getElementById('category').value,
+                description: document.getElementById('description').value.trim(),
+                date: document.getElementById('date').value
+            };
+            transactions.push(transaction);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            form.reset();
+            document.getElementById('date').valueAsDate = new Date();
+            updateUI();
+        });
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            updateUI();
+        }
+
+        function updateCharts() {
+            const expenseData = {};
+            transactions.filter(t => t.type === 'expense').forEach(t => {
+                expenseData[t.category] = (expenseData[t.category] || 0) + t.amount;
+            });
+
+            const trendData = {};
+            transactions.forEach(t => {
+                const month = t.date.substring(0, 7); 
+                if (!trendData[month]) trendData[month] = { income: 0, expense: 0 };
+                trendData[month][t.type] += t.amount;
+            });
+            const sortedMonths = Object.keys(trendData).sort();
+
+            if (pieChart) pieChart.destroy();
+            if (barChart) barChart.destroy();
+
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(ctxPie, {
+                type: 'doughnut', // Upgraded style profile
+                data: {
+                    labels: Object.keys(expenseData),
+                    datasets: [{
+                        data: Object.values(expenseData),
+                        backgroundColor: ['#f43f5e', '#3b82f6', '#eab308', '#a855f7', '#64748b', '#ec4899'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { color: '#9ca3af', font: { size: 11 } } } },
+                    cutout: '70%'
+                }
+            });
+
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: sortedMonths,
+                    datasets: [
+                        { label: 'Inflow', data: sortedMonths.map(m => trendData[m].income), backgroundColor: '#10b981', borderRadius: 4 },
+                        { label: 'Outflow', data: sortedMonths.map(m => trendData[m].expense), backgroundColor: '#f43f5e', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: '#1f2937' } }
+                    },
+                    plugins: { legend: { labels: { color: '#9ca3af', font: { size: 11 } } } }
+                }
+            });
+        }
+
+        function exportPDF(timeframe) {
+            const now = new Date();
+            let filtered = [];
+            let titleStr = '';
+
+            filtered = transactions.filter(t => {
+                const tDate = new Date(t.date);
+                if (timeframe === 'daily') {
+                    titleStr = `Daily Statement File`;
+                    return tDate.toDateString() === now.toDateString();
+                } else if (timeframe === 'weekly') {
+                    titleStr = `Weekly Transaction Summary`;
+                    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    return tDate >= oneWeekAgo && tDate <= now;
+                } else if (timeframe === 'monthly') {
+                    titleStr = `Monthly Reconciliation Ledger`;
+                    return tDate.getMonth() === now.getMonth() && tDate.getFullYear() === now.getFullYear();
+                } else if (timeframe === 'yearly') {
+                    titleStr = `Year-End Comprehensive Portfolio`;
+                    return tDate.getFullYear() === now.getFullYear();
+                }
+                return true;
+            });
+
+            filtered.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+            const inc = filtered.filter(t => t.type === 'income').reduce((s,t) => s + t.amount, 0);
+            const exp = filtered.filter(t => t.type === 'expense').reduce((s,t) => s + t.amount, 0);
+
+            document.getElementById('pdf-title').innerText = titleStr;
+            document.getElementById('pdf-date-range').innerText = `SCOPE: ${timeframe.toUpperCase()} | COMPILED: ${now.toLocaleString()}`;
+            document.getElementById('pdf-inc').innerText = `$${inc.toFixed(2)}`;
+            document.getElementById('pdf-exp').innerText = `$${exp.toFixed(2)}`;
+            document.getElementById('pdf-bal').innerText = `$${(inc - exp).toFixed(2)}`;
+
+            const pdfTbody = document.getElementById('pdf-table-body');
+            pdfTbody.innerHTML = '';
+            
+            if(filtered.length === 0) {
+                pdfTbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-400 italic">No entry logs reported found within target temporal windows.</td></tr>`;
+            } else {
+                filtered.forEach(t => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="p-2.5 font-mono">${t.date}</td>
+                        <td class="p-2.5"><span style="font-size: 10px;" class="bg-gray-100 border p-1 rounded font-medium">${t.category}</span></td>
+                        <td class="p-2.5 text-gray-600">${t.description || '-'}</td>
+                        <td class="p-2.5 font-bold ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}">${t.type.toUpperCase()}</td>
+                        <td class="p-2.5 text-right font-bold">$${t.amount.toFixed(2)}</td>
+                    `;
+                    pdfTbody.appendChild(row);
+                });
+            }
+
+            const workerElement = document.getElementById('pdf-report-template');
+            workerElement.classList.remove('hidden');
+
+            const options = {
+                margin: 0.4,
+                filename: `ProFinance_${timeframe}_Report.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2.5, logging: false },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().from(workerElement).set(options).save().then(() => {
+                workerElement.classList.add('hidden');
+            });
+        }
+
+        // Deploy system updates on screen draw
+        updateUI();
+    </script>
+</body>
+</html>
